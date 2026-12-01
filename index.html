@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2353C0">
+  <meta name="description" content="Rolador de dados para RPG, Magic e outros jogos de mesa, com histórico.">
+  <title>Rolador de Dados</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="icon" href="icones/icone-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-aba="rpg">
+  <header class="topo">
+    <h1>🎲 Rolador de Dados</h1>
+    <div class="topo-dir">
+      <button class="btn-neutro btn-pequeno" id="btn-instalar" hidden>📲 Instalar</button>
+      <span class="versao" id="versao"></span>
+    </div>
+  </header>
+
+  <!-- Barra de abas: rodapé no celular, topo no PC -->
+  <nav class="abas" role="tablist" aria-label="Tipos de jogo">
+    <button role="tab" class="aba" id="aba-rpg" data-aba="rpg" aria-controls="painel-rpg" aria-selected="true"><span class="aba-ico" aria-hidden="true">🎲</span><span>RPG</span></button>
+    <button role="tab" class="aba" id="aba-magic" data-aba="magic" aria-controls="painel-magic" aria-selected="false" tabindex="-1"><span class="aba-ico" aria-hidden="true">🃏</span><span>Magic</span></button>
+    <button role="tab" class="aba" id="aba-parada" data-aba="parada" aria-controls="painel-parada" aria-selected="false" tabindex="-1"><span class="aba-ico" aria-hidden="true">🎯</span><span>Parada</span></button>
+    <button role="tab" class="aba" id="aba-narrativo" data-aba="narrativo" aria-controls="painel-narrativo" aria-selected="false" tabindex="-1"><span class="aba-ico" aria-hidden="true">🌀</span><span>Narrativos</span></button>
+    <button role="tab" class="aba" id="aba-meus" data-aba="meus" aria-controls="painel-meus" aria-selected="false" tabindex="-1"><span class="aba-ico" aria-hidden="true">✏️</span><span>Meus</span></button>
+  </nav>
+
+  <main class="conteudo">
+
+    <!-- ===================================================== RPG -->
+    <section class="painel" id="painel-rpg" role="tabpanel" aria-labelledby="aba-rpg">
+
+      <div class="resultado" id="res-rpg" aria-live="polite" data-titulo-inicial="Toque em um dado">
+        <button class="btn-limpar-res" type="button" aria-label="Limpar o resultado da tela" title="Limpa só a tela — o histórico continua" hidden>✕ Limpar</button>
+        <div class="res-titulo">Toque em um dado</div>
+        <canvas class="palco-3d" id="rpg-palco" aria-hidden="true" hidden></canvas>
+        <div class="res-numero">–</div>
+        <div class="res-detalhe">&nbsp;</div>
+        <div class="res-selo" hidden></div>
+        <button class="btn-neutro btn-repetir" id="rpg-repetir" hidden>↻ Repetir</button>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2 class="secao-titulo">Modo do d20</h2>
+          <button class="btn-neutro btn-pequeno btn-3d" id="rpg-3d" aria-pressed="true" aria-label="Animação de dados 3D">🎲 3D ligado</button>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Modo do d20" id="rpg-modo">
+          <button class="chip" role="radio" data-modo="desvantagem" aria-checked="false"><span class="chip-ico" aria-hidden="true">⬇ </span>Desvantagem</button>
+          <button class="chip" role="radio" data-modo="normal" aria-checked="true">Normal</button>
+          <button class="chip" role="radio" data-modo="vantagem" aria-checked="false"><span class="chip-ico" aria-hidden="true">⬆ </span>Vantagem</button>
+        </div>
+        <p class="dica" id="rpg-dica-modo" hidden>Vantagem e desvantagem valem para <strong>1 d20</strong>: rola dois e fica com o maior ou o menor.</p>
+      </div>
+
+      <div class="cartao linha-seletores">
+        <div class="seletor">
+          <span class="seletor-rotulo" id="rot-rpg-qtd">Quantidade</span>
+          <div class="seletor-ctrl" role="group" aria-labelledby="rot-rpg-qtd" data-seletor="rpg-qtd">
+            <button class="btn-neutro" data-passo="-1" aria-label="Menos um dado">−</button>
+            <output class="seletor-valor" id="rpg-qtd">1</output>
+            <button class="btn-neutro" data-passo="1" aria-label="Mais um dado">+</button>
+          </div>
+        </div>
+        <div class="seletor">
+          <span class="seletor-rotulo" id="rot-rpg-bonus">Bônus</span>
+          <div class="seletor-ctrl" role="group" aria-labelledby="rot-rpg-bonus" data-seletor="rpg-bonus">
+            <button class="btn-neutro" data-passo="-1" aria-label="Diminuir bônus">−</button>
+            <output class="seletor-valor" id="rpg-bonus">+0</output>
+            <button class="btn-neutro" data-passo="1" aria-label="Aumentar bônus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips chips-bonus" aria-label="Bônus rápido" id="rpg-bonus-rapido">
+        <button class="chip" data-bonus="-2">−2</button>
+        <button class="chip" data-bonus="-1">−1</button>
+        <button class="chip" data-bonus="0">0</button>
+        <button class="chip" data-bonus="1">+1</button>
+        <button class="chip" data-bonus="2">+2</button>
+        <button class="chip" data-bonus="3">+3</button>
+        <button class="chip" data-bonus="4">+4</button>
+        <button class="chip" data-bonus="5">+5</button>
+      </div>
+
+      <div class="grade-dados" id="rpg-dados">
+        <button class="btn-dado" data-lados="4">d4</button>
+        <button class="btn-dado" data-lados="6">d6</button>
+        <button class="btn-dado" data-lados="8">d8</button>
+        <button class="btn-dado" data-lados="10">d10</button>
+        <button class="btn-dado" data-lados="12">d12</button>
+        <button class="btn-dado btn-d20" data-lados="20">d20</button>
+        <button class="btn-dado" data-lados="100">d100</button>
+      </div>
+
+      <form class="cartao formula" id="rpg-form" autocomplete="off">
+        <label class="secao-titulo" for="rpg-formula">Fórmula livre</label>
+        <div class="formula-linha">
+          <input id="rpg-formula" type="text" inputmode="text" placeholder="ex.: 2d6+1d4+3" spellcheck="false" autocapitalize="off" aria-describedby="rpg-formula-erro rpg-formula-ajuda">
+          <button class="btn-primario" type="submit">Rolar</button>
+        </div>
+        <p class="erro" id="rpg-formula-erro" role="alert"></p>
+        <p class="dica" id="rpg-formula-ajuda"><code>4d6kh3</code> mantém os 3 maiores · <code>2d20kl1</code> mantém o menor · <code>d%</code> = d100</p>
+      </form>
+    </section>
+
+    <!-- ===================================================== MAGIC -->
+    <section class="painel" id="painel-magic" role="tabpanel" aria-labelledby="aba-magic" hidden>
+
+      <div class="resultado" id="res-magic" aria-live="polite" data-titulo-inicial="Jogue a moeda ou role um dado">
+        <button class="btn-limpar-res" type="button" aria-label="Limpar o resultado da tela" title="Limpa só a tela — o histórico continua" hidden>✕ Limpar</button>
+        <div class="res-titulo">Jogue a moeda ou role um dado</div>
+        <div class="res-numero">–</div>
+        <div class="res-detalhe">&nbsp;</div>
+        <div class="res-selo" hidden></div>
+      </div>
+
+      <div class="grade-acoes" id="magic-rolagens">
+        <button class="btn-dado" data-magic="moeda">🪙 Moeda</button>
+        <button class="btn-dado" data-magic="planar">🌀 Planar</button>
+        <button class="btn-dado" data-magic="d6">d6</button>
+        <button class="btn-dado" data-magic="d20">d20</button>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2 class="secao-titulo">Jogador</h2>
+          <button class="btn-neutro btn-pequeno" id="magic-nova">↺ Nova partida</button>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Vida inicial" id="magic-vida-inicial">
+          <button class="chip" role="radio" data-vida="20" aria-checked="true">20 · Padrão</button>
+          <button class="chip" role="radio" data-vida="40" aria-checked="false">40 · Commander</button>
+        </div>
+        <div class="contadores">
+          <div class="contador" data-contador="vida">
+            <div class="contador-nome">❤ Vida</div>
+            <output class="contador-valor">20</output>
+            <div class="contador-btns">
+              <button class="btn-neutro" data-passo="-5" aria-label="Perder 5 de vida">−5</button>
+              <button class="btn-neutro" data-passo="-1" aria-label="Perder 1 de vida">−1</button>
+              <button class="btn-neutro" data-passo="1" aria-label="Ganhar 1 de vida">+1</button>
+              <button class="btn-neutro" data-passo="5" aria-label="Ganhar 5 de vida">+5</button>
+            </div>
+            <p class="contador-aviso" role="status"></p>
+          </div>
+          <div class="contador" data-contador="veneno">
+            <div class="contador-nome">☠ Veneno</div>
+            <output class="contador-valor">0</output>
+            <div class="contador-btns">
+              <button class="btn-neutro" data-passo="-1" aria-label="Tirar 1 veneno">−1</button>
+              <button class="btn-neutro" data-passo="1" aria-label="Pôr 1 veneno">+1</button>
+            </div>
+            <p class="contador-aviso" role="status"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Planeswalker</h2>
+        <div class="contador" data-contador="lealdade">
+          <div class="contador-nome">✦ Lealdade</div>
+          <output class="contador-valor">3</output>
+          <div class="contador-btns">
+            <button class="btn-neutro" data-passo="-3" aria-label="Menos 3 de lealdade">−3</button>
+            <button class="btn-neutro" data-passo="-2" aria-label="Menos 2 de lealdade">−2</button>
+            <button class="btn-neutro" data-passo="-1" aria-label="Menos 1 de lealdade">−1</button>
+            <button class="btn-neutro" data-passo="1" aria-label="Mais 1 de lealdade">+1</button>
+            <button class="btn-neutro" data-passo="2" aria-label="Mais 2 de lealdade">+2</button>
+          </div>
+          <p class="contador-aviso" role="status"></p>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Criatura</h2>
+        <div class="contadores">
+          <div class="contador contador-mais" data-contador="mais">
+            <div class="contador-nome">+1/+1</div>
+            <output class="contador-valor">0</output>
+            <div class="contador-btns">
+              <button class="btn-neutro" data-passo="-1" aria-label="Tirar um marcador +1/+1">−1</button>
+              <button class="btn-neutro" data-passo="1" aria-label="Pôr um marcador +1/+1">+1</button>
+            </div>
+          </div>
+          <div class="contador contador-menos" data-contador="menos">
+            <div class="contador-nome">−1/−1</div>
+            <output class="contador-valor">0</output>
+            <div class="contador-btns">
+              <button class="btn-neutro" data-passo="-1" aria-label="Tirar um marcador −1/−1">−1</button>
+              <button class="btn-neutro" data-passo="1" aria-label="Pôr um marcador −1/−1">+1</button>
+            </div>
+          </div>
+        </div>
+        <p class="modificador">Modificador da criatura: <strong id="magic-modificador">+0/+0</strong></p>
+        <p class="dica">Pela regra do Magic, um marcador +1/+1 e um −1/−1 na mesma criatura se anulam. O app faz isso sozinho.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================== PARADA -->
+    <section class="painel" id="painel-parada" role="tabpanel" aria-labelledby="aba-parada" hidden>
+
+      <div class="resultado" id="res-parada" aria-live="polite" data-titulo-inicial="Monte a parada e role">
+        <button class="btn-limpar-res" type="button" aria-label="Limpar o resultado da tela" title="Limpa só a tela — o histórico continua" hidden>✕ Limpar</button>
+        <div class="res-titulo">Monte a parada e role</div>
+        <div class="res-numero">–</div>
+        <ul class="res-faces" aria-label="Dados rolados" hidden></ul>
+        <div class="res-detalhe">&nbsp;</div>
+        <div class="res-selo" hidden></div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Sistema</h2>
+        <div class="chips" role="radiogroup" aria-label="Sistema de jogo" id="parada-presets">
+          <button class="chip" role="radio" data-preset="cofd" aria-checked="true">Chronicles</button>
+          <button class="chip" role="radio" data-preset="vampiro" aria-checked="false">Vampiro clássico</button>
+          <button class="chip" role="radio" data-preset="shadowrun" aria-checked="false">Shadowrun</button>
+          <button class="chip" role="radio" data-preset="livre" aria-checked="false">Livre</button>
+        </div>
+        <p class="dica" id="parada-desc"></p>
+      </div>
+
+      <div class="cartao linha-seletores">
+        <div class="seletor">
+          <span class="seletor-rotulo" id="rot-parada-qtd">Dados na parada</span>
+          <div class="seletor-ctrl" role="group" aria-labelledby="rot-parada-qtd" data-seletor="parada-qtd">
+            <button class="btn-neutro" data-passo="-1" aria-label="Menos um dado">−</button>
+            <output class="seletor-valor" id="parada-qtd">5</output>
+            <button class="btn-neutro" data-passo="1" aria-label="Mais um dado">+</button>
+          </div>
+        </div>
+        <div class="seletor">
+          <span class="seletor-rotulo" id="rot-parada-alvo">Sucesso com</span>
+          <div class="seletor-ctrl" role="group" aria-labelledby="rot-parada-alvo" data-seletor="parada-alvo">
+            <button class="btn-neutro" data-passo="-1" aria-label="Diminuir valor de sucesso">−</button>
+            <output class="seletor-valor" id="parada-alvo">8+</output>
+            <button class="btn-neutro" data-passo="1" aria-label="Aumentar valor de sucesso">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Tipo de dado e regras</h2>
+        <div class="chips" role="radiogroup" aria-label="Tipo de dado" id="parada-lados">
+          <button class="chip" role="radio" data-lados="6" aria-checked="false">d6</button>
+          <button class="chip" role="radio" data-lados="8" aria-checked="false">d8</button>
+          <button class="chip" role="radio" data-lados="10" aria-checked="true">d10</button>
+          <button class="chip" role="radio" data-lados="12" aria-checked="false">d12</button>
+        </div>
+        <div class="chips chips-regras" id="parada-regras">
+          <button class="chip" data-regra="explode" aria-pressed="true">💥 Máximo explode</button>
+          <button class="chip" data-regra="cancela" aria-pressed="false">1 anula sucesso</button>
+          <button class="chip" data-regra="glitch" aria-pressed="false">⚠ Glitch</button>
+        </div>
+      </div>
+
+      <button class="btn-primario btn-grande" id="parada-rolar">🎯 Rolar parada</button>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">💥 Savage Worlds</h2>
+        <div class="chips" role="radiogroup" aria-label="Dado de característica" id="sav-lados">
+          <button class="chip" role="radio" data-lados="4" aria-checked="false">d4</button>
+          <button class="chip" role="radio" data-lados="6" aria-checked="true">d6</button>
+          <button class="chip" role="radio" data-lados="8" aria-checked="false">d8</button>
+          <button class="chip" role="radio" data-lados="10" aria-checked="false">d10</button>
+          <button class="chip" role="radio" data-lados="12" aria-checked="false">d12</button>
+        </div>
+        <div class="linha-seletores linha-sav">
+          <div class="seletor">
+            <span class="seletor-rotulo" id="rot-sav-bonus">Modificador</span>
+            <div class="seletor-ctrl" role="group" aria-labelledby="rot-sav-bonus" data-seletor="sav-bonus">
+              <button class="btn-neutro" data-passo="-1" aria-label="Diminuir modificador">−</button>
+              <output class="seletor-valor" id="sav-bonus">+0</output>
+              <button class="btn-neutro" data-passo="1" aria-label="Aumentar modificador">+</button>
+            </div>
+          </div>
+          <button class="chip chip-selvagem" id="sav-selvagem" aria-pressed="true">🎲 Dado selvagem (d6)</button>
+        </div>
+        <button class="btn-primario btn-grande" id="sav-rolar">Rolar Savage</button>
+        <p class="dica">O dado que tira o valor máximo explode: rola de novo e soma. Sucesso com 4, e cada 4 a mais é uma ampliação.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================== NARRATIVOS -->
+    <section class="painel" id="painel-narrativo" role="tabpanel" aria-labelledby="aba-narrativo" hidden>
+
+      <div class="resultado" id="res-narrativo" aria-live="polite" data-titulo-inicial="Role Fate ou dados de símbolos">
+        <button class="btn-limpar-res" type="button" aria-label="Limpar o resultado da tela" title="Limpa só a tela — o histórico continua" hidden>✕ Limpar</button>
+        <div class="res-titulo">Role Fate ou dados de símbolos</div>
+        <div class="res-numero">–</div>
+        <ul class="res-faces" aria-label="Dados rolados" hidden></ul>
+        <div class="res-detalhe">&nbsp;</div>
+        <div class="res-selo" hidden></div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Fate / Fudge (4dF)</h2>
+        <div class="linha-fate">
+          <div class="seletor">
+            <span class="seletor-rotulo" id="rot-fate-bonus">Perícia</span>
+            <div class="seletor-ctrl" role="group" aria-labelledby="rot-fate-bonus" data-seletor="fate-bonus">
+              <button class="btn-neutro" data-passo="-1" aria-label="Diminuir perícia">−</button>
+              <output class="seletor-valor" id="fate-bonus">+0</output>
+              <button class="btn-neutro" data-passo="1" aria-label="Aumentar perícia">+</button>
+            </div>
+          </div>
+          <button class="btn-primario btn-grande" id="fate-rolar">Rolar 4dF</button>
+        </div>
+        <p class="dica">Cada dado dá <strong>+</strong>, <strong>−</strong> ou <strong>0</strong>. O total vira um adjetivo da escada: Medíocre (0), Regular (+1), Razoável (+2), Bom (+3), Ótimo (+4)…</p>
+      </div>
+
+      <div class="cartao">
+        <h2 class="secao-titulo">Dados de símbolos (estilo Genesys)</h2>
+        <div class="simb-lista" id="simb-lista"></div>
+        <div class="linha-botoes">
+          <button class="btn-neutro" id="simb-zerar">Zerar</button>
+          <button class="btn-primario btn-grande" id="simb-rolar">Rolar símbolos</button>
+        </div>
+        <p class="dica">✓ sucesso · ✗ falha · ▲ vantagem · ▼ ameaça · ★ triunfo (também conta como sucesso) · ☠︎ desespero (também conta como falha). Sucessos e falhas se anulam, e vantagens e ameaças também.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================== MEUS DADOS -->
+    <section class="painel" id="painel-meus" role="tabpanel" aria-labelledby="aba-meus" hidden>
+
+      <div class="resultado" id="res-meus" aria-live="polite" data-titulo-inicial="Role um dos seus dados">
+        <button class="btn-limpar-res" type="button" aria-label="Limpar o resultado da tela" title="Limpa só a tela — o histórico continua" hidden>✕ Limpar</button>
+        <div class="res-titulo">Role um dos seus dados</div>
+        <div class="res-numero">–</div>
+        <ul class="res-faces" aria-label="Dados rolados" hidden></ul>
+        <div class="res-detalhe">&nbsp;</div>
+        <div class="res-selo" hidden></div>
+      </div>
+
+      <div class="cartao">
+        <div class="seletor">
+          <span class="seletor-rotulo" id="rot-meus-qtd">Quantos dados por vez</span>
+          <div class="seletor-ctrl" role="group" aria-labelledby="rot-meus-qtd" data-seletor="meus-qtd">
+            <button class="btn-neutro" data-passo="-1" aria-label="Menos um dado">−</button>
+            <output class="seletor-valor" id="meus-qtd">1</output>
+            <button class="btn-neutro" data-passo="1" aria-label="Mais um dado">+</button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="meus-lista" id="meus-lista" aria-label="Meus dados"></ul>
+      <p class="hist-vazio" id="meus-vazio" hidden>Nenhum dado criado ainda.</p>
+
+      <form class="cartao" id="meus-form" autocomplete="off" novalidate>
+        <h2 class="secao-titulo" id="meus-form-titulo">Criar dado</h2>
+        <label class="campo-rotulo" for="meus-nome">Nome</label>
+        <input class="campo" id="meus-nome" type="text" maxlength="30" placeholder="ex.: Clima da viagem">
+        <label class="campo-rotulo" for="meus-faces">Faces <span class="campo-ajuda">(uma por linha, ou separadas por vírgula)</span></label>
+        <textarea class="campo" id="meus-faces" rows="5" placeholder="☀️ Sol&#10;🌧️ Chuva&#10;⛈️ Tempestade&#10;🌫️ Neblina"></textarea>
+        <p class="erro" id="meus-erro" role="alert"></p>
+        <div class="linha-botoes">
+          <button class="btn-neutro" type="button" id="meus-cancelar" hidden>Cancelar</button>
+          <button class="btn-primario btn-grande" type="submit" id="meus-salvar">Salvar dado</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================== HISTÓRICO (comum) -->
+    <section class="cartao historico" aria-labelledby="hist-titulo">
+      <div class="hist-cabecalho">
+        <h2 class="secao-titulo" id="hist-titulo">Histórico <span class="hist-qtd" id="hist-qtd"></span></h2>
+        <div class="hist-acoes">
+          <button class="btn-neutro btn-pequeno" id="hist-copiar">📋 Copiar</button>
+          <button class="btn-neutro btn-pequeno" id="hist-baixar">⬇ Baixar .txt</button>
+          <button class="btn-neutro btn-pequeno btn-perigo" id="hist-limpar">🗑 Limpar</button>
+        </div>
+      </div>
+      <ol class="hist-lista" id="hist-lista"></ol>
+      <p class="hist-vazio" id="hist-vazio">Nenhuma rolagem ainda.</p>
+    </section>
+  </main>
+
+  <!-- Confirmação genérica (limpar histórico, nova partida, excluir dado) -->
+  <dialog class="dialogo" id="dlg-confirmar" aria-labelledby="dlg-titulo" aria-describedby="dlg-texto">
+    <form method="dialog">
+      <h2 id="dlg-titulo">Tem certeza?</h2>
+      <p id="dlg-texto"></p>
+      <div class="dialogo-acoes">
+        <button class="btn-neutro" value="cancelar" autofocus>Cancelar</button>
+        <button class="btn-primario btn-perigo-cheio" value="ok" id="dlg-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/dados3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

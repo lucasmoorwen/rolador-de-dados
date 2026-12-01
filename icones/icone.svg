@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Fundo azul (cor da aba RPG). Cobre tudo: serve também como ícone "maskable". -->
+  <rect width="512" height="512" fill="#2353C0"/>
+  <!-- Dado d20 estilizado, dentro da zona segura central (80%) -->
+  <g transform="translate(256 262)">
+    <polygon points="0,-150 130,-75 130,75 0,150 -130,75 -130,-75" fill="#FFFFFF"/>
+    <polygon points="0,-150 130,-75 130,75 0,150 -130,75 -130,-75" fill="none" stroke="#161A20" stroke-opacity=".12" stroke-width="6"/>
+    <polygon points="0,-62 82,52 -82,52" fill="#DCE6FA" stroke="#2353C0" stroke-width="8" stroke-linejoin="round"/>
+    <g stroke="#2353C0" stroke-width="8" stroke-linecap="round" opacity=".55">
+      <line x1="0" y1="-150" x2="0" y2="-62"/>
+      <line x1="130" y1="-75" x2="82" y2="52"/>
+      <line x1="-130" y1="-75" x2="-82" y2="52"/>
+      <line x1="130" y1="75" x2="82" y2="52"/>
+      <line x1="-130" y1="75" x2="-82" y2="52"/>
+      <line x1="0" y1="150" x2="82" y2="52"/>
+      <line x1="0" y1="150" x2="-82" y2="52"/>
+    </g>
+    <text x="0" y="32" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="62" fill="#2353C0">20</text>
+  </g>
+</svg>
